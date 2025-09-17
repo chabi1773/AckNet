@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Offline Text File App</title>
+  <style>
+    body { font-family: monospace; margin: 20px; }
+    textarea, input { width: 100%; margin-top: 10px; }
+    textarea { height: 200px; }
+    button { margin: 5px 0; padding: 8px 12px; }
+    #rec-box { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Offline Text File App</h2>
+
+
+  <div id="rec-box">
+    <h3>Received (rec1.txt)</h3>
+    <textarea id="recViewer" readonly></textarea>
+  </div>
+
+  <div id="send-box">
+    <h3>Send Message (to send1.txt)</h3>
+    <input type="text" id="sendInput" placeholder="Type your message here...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    const fs = require("fs");
+    const path = require("path");
+
+    const recFile = path.join(__dirname, "rec1.txt");
+    const sendFile = path.join(__dirname, "send1.txt");
+
+    const recViewer = document.getElementById("recViewer");
+    const sendInput = document.getElementById("sendInput");
+
+    function readFile() {
+      if (!fs.existsSync(recFile)) {
+        recViewer.value = "Please Select Receiver File";
+        return;
+      }
+      let text = fs.readFileSync(recFile, "utf-8");
+      recViewer.value = text;
+    }
+
+    function sendMessage() {
+      let message = sendInput.value.trim();
+      if (message.length === 0) {
+        alert("Message cannot be empty!");
+        return;
+      }
+      fs.writeFileSync(sendFile, message, "utf-8");
+      alert("Message Send");
+      sendInput.value = ""; 
+    }
+
+    if (fs.existsSync(recFile)) {
+      fs.watch(recFile, (eventType) => {
+        if (eventType === "change") {
+          let text = fs.readFileSync(recFile, "utf-8");
+          recViewer.value = text;
+          console.log("checked for recevied message");
+        }
+      });
+    }
+
+    readFile();
+  </script>
+</body>
+</html>
